@@ -5,6 +5,7 @@ import shlex
 import time
 from collections import Counter
 from collections import deque
+from pathlib import Path
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 import paramiko
 import numpy as np
@@ -12,12 +13,27 @@ import torch
 import sys
 
 # Ensure local modules can be imported
-sys.path.insert(0, '/Users/pulkitpareek18/Desktop/AERIS/ml/src')
+_SRC_DIR = Path(__file__).resolve().parents[1]
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
 from aeris_ml.models import SpatialPerceptionNet, PRESENCE_CLASSES
 from aeris_ml.nexmon_stream import iter_nexmon_pcap_stream
 from aeris_ml.pi_adapter import adapt_pi_csi_window, MODEL_LINKS, MODEL_DELAY_BINS
 
 app = FastAPI()
+
+# --- Shared model interface tag so the live path cannot silently load a V2 checkpoint
+# against the V1 forward signature.
+#
+# Canonical deployment checkpoint for the live Pi dashboard is V1
+# (``spatial_perception_v1.pth``). V2 checkpoints use a different model class
+# (``SpatialPerceptionNetV2``) and a 3-tuple forward return, so loading one into
+# the V1 path below would silently produce wrong room/presence outputs.
+#
+# If you want V2 live, load ``SpatialPerceptionNetV2`` explicitly and unpack the
+# ``(presence_logits, activity_logits, room_preds)`` tuple instead of the V1
+# ``(room_dims, presence_logits)`` tuple.
+DEPLOYMENT_MODEL_CLASS = "SpatialPerceptionNet"  # V1
 
 # --- Configuration (env-overridable so you can point at the real Pi) ---
 PI_HOST = os.environ.get("AERIS_PI_HOST", "10.60.152.102")
@@ -30,7 +46,7 @@ PI_PROBE_TARGET = os.environ.get("AERIS_PI_PROBE_TARGET", "1.1.1.1")
 LOCAL_PCAP = os.environ.get("AERIS_LOCAL_PCAP", "/tmp/live_capture.pcap")
 CHECKPOINT = os.environ.get(
     "AERIS_CHECKPOINT",
-    "/Users/pulkitpareek18/Desktop/AERIS/ml/checkpoints/spatial_perception_v1.pth",
+    str(_SRC_DIR.parent / "checkpoints" / "spatial_perception_v1.pth"),
 )
 
 # Streaming config: Pi probe rate ~40 Hz; use a 2-second window like training.
@@ -81,11 +97,29 @@ def ensure_recorder_running(ssh) -> dict:
     return {"state": state}
 
 
+class CheckpointArchitectureError(RuntimeError):
+    """Raised when the configured checkpoint architecture does not match the live server."""
+
+
 # --- Load trained model ---
 device = torch.device("cpu")
 model = None
+_model_class = DEPLOYMENT_MODEL_CLASS
 try:
     ckpt = torch.load(CHECKPOINT, map_location=device)
+
+    # Prevent the live path from accidentally running a V2 checkpoint through the
+    # V1 forward signature. V2 checkpoints carry an explicit ``arch`` field naming
+    # the model class they were exported from.
+    ckpt_arch = ckpt.get("arch") if isinstance(ckpt, dict) and "state_dict" in ckpt else None
+    if ckpt_arch is not None and ckpt_arch != DEPLOYMENT_MODEL_CLASS:
+        raise CheckpointArchitectureError(
+            f"Checkpoint {CHECKPOINT} was exported from model class '{ckpt_arch}', "
+            f"but the live server only deploys '{DEPLOYMENT_MODEL_CLASS}'. "
+            "Load the correct model class in this file and unpack its forward tuple, "
+            "or point AERIS_CHECKPOINT at a V1 checkpoint."
+        )
+
     if isinstance(ckpt, dict) and "state_dict" in ckpt:
         model = SpatialPerceptionNet(
             delay_bins=ckpt.get("delay_bins", MODEL_DELAY_BINS),
@@ -96,7 +130,9 @@ try:
         model = SpatialPerceptionNet(delay_bins=MODEL_DELAY_BINS, num_links=MODEL_LINKS).to(device)
         model.load_state_dict(ckpt)
     model.eval()
-    print(f"Loaded trained model weights from {CHECKPOINT}")
+    print(f"Loaded {DEPLOYMENT_MODEL_CLASS} from {CHECKPOINT}")
+except CheckpointArchitectureError:
+    raise
 except Exception as e:
     print(f"Warning: Could not load trained weights ({e}); using untrained model.")
     model = SpatialPerceptionNet(delay_bins=MODEL_DELAY_BINS, num_links=MODEL_LINKS).to(device)
@@ -112,12 +148,28 @@ def _read_next(iterator):
 
 
 def infer_window(csi_window: np.ndarray):
-    """Run the model on a sliding CSI window. Returns (room_dims, probs, counts, pdp_for_chart)."""
+    """Run the deployed model on a sliding CSI window.
+
+    Returns (room_dims, probs, counts, pdp_for_chart).
+
+    The deployed live model is V1 (``SpatialPerceptionNet``), whose forward returns
+    ``(room_dims, presence_logits)``. If V2 is ever deployed here, this function must
+    be updated to unpack the 3-tuple ``(presence_logits, activity_logits, room_preds)``
+    and derive ``room_dims`` from the room head explicitly.
+    """
     # Adapt Pi geometry -> model input [3, 30] PDP (handles window averaging + norm).
     pdp_model = adapt_pi_csi_window(csi_window)              # (3, 30)
     x = torch.tensor(pdp_model, dtype=torch.float32).unsqueeze(0).to(device)
     with torch.no_grad():
-        room_dims, logits = model(x)
+        model_output = model(x)
+        if isinstance(model_output, tuple) and len(model_output) == 2:
+            room_dims, logits = model_output
+        else:
+            # Guard against V2 3-tuple forward being loaded behind the V1 guard.
+            raise RuntimeError(
+                "Unexpected model forward shape. The live server currently deploys "
+                "V1 (SpatialPerceptionNet) which returns (room_dims, presence_logits)."
+            )
         probs = torch.softmax(logits, dim=-1)[0]
         counts = model.counts_from_logits(logits)[0]
     rd = room_dims[0].tolist()
@@ -194,6 +246,10 @@ async def websocket_endpoint(websocket: WebSocket):
                 probabilities[stable_index]
                 for _, probabilities in prediction_history
             ) / len(prediction_history)
+            # V1 presence model is 3-class {empty, inside, outside} with the live
+            # dashboard consuming the (inside, outside) soft counts. If a V2
+            # checkpoint is ever deployed here, this path must be updated to unpack
+            # the activity head output as well.
             stable_counts = [
                 1 if stable_label == "inside" else 0,
                 1 if stable_label == "outside" else 0,
@@ -206,6 +262,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 "update_id": update_id,
                 "updated_at": time.time(),
                 "signal_delta": round(signal_delta, 5),
+                "model": _model_class,
                 "room_dims": [round(rd[0], 1), round(rd[1], 1)],
                 "human_counts": stable_counts,
                 "presence": {

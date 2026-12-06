@@ -21,22 +21,31 @@ import argparse
 import numpy as np
 import torch
 
-from aeris_ml.models import SpatialPerceptionNet
+from aeris_ml.models import SpatialPerceptionNet, SpatialPerceptionNetV2
+from aeris_ml.pi_adapter import _robust_normalize_window
 
 
 def normalize_pdp(X: np.ndarray) -> np.ndarray:
-    """Match the per-window median/IQR normalization used in build_corpus."""
-    med = np.median(X, axis=(1, 2), keepdims=True)
-    q75 = np.percentile(X, 75, axis=(1, 2), keepdims=True)
-    q25 = np.percentile(X, 25, axis=(1, 2), keepdims=True)
-    iqr = np.maximum(q75 - q25, 1e-6)
-    return ((X - med) / iqr).astype(np.float32)
+    """Per-window median/IQR normalization for batched calibration input.
+
+    Each sample ``X[i]`` is normalized independently so the resulting feature space
+    matches the per-window normalization the Pi adapter and training pipeline use.
+    Do NOT use a single batch-wide statistic here.
+    """
+    out = np.empty_like(X, dtype=np.float32)
+    for i in range(X.shape[0]):
+        out[i] = _robust_normalize_window(X[i])
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
-    ap.add_argument("--calibration", required=True, help="NPZ with `X` empty-room PDP windows")
+    ap.add_argument("--calibration", required=True,
+                    help=                     "NPZ with `X` empty-room PDP windows in the SAME feature space "
+                         "as deployment (per-window normalized [N, links, delay_bins]). "
+                         "If the file contains raw CSI instead of PDP windows, the "
+                         "calibration target is undefined.")
     ap.add_argument("--room-width", type=float, default=None)
     ap.add_argument("--room-depth", type=float, default=None)
     ap.add_argument("--epochs", type=int, default=50)
@@ -47,13 +56,31 @@ def main():
     args = ap.parse_args()
 
     ckpt = torch.load(args.checkpoint, map_location="cpu")
-    model = SpatialPerceptionNet(delay_bins=ckpt["delay_bins"], num_links=ckpt["num_links"])
+    ckpt_arch = ckpt.get("arch")
+    if ckpt_arch in (None, "SpatialPerceptionNet", "v1", "baseline"):
+        model = SpatialPerceptionNet(delay_bins=ckpt["delay_bins"], num_links=ckpt["num_links"])
+    elif ckpt_arch in ("v2", "SpatialPerceptionNetV2"):
+        model = SpatialPerceptionNetV2(delay_bins=ckpt["delay_bins"], num_links=ckpt["num_links"])
+    else:
+        raise ValueError(f"Unsupported checkpoint arch={ckpt_arch!r} for calibration.")
     model.load_state_dict(ckpt["state_dict"])
 
     data = np.load(args.calibration)
     X = data["X"].astype(np.float32)
+
+    # Safety check: the calibration array must already be in the precise windowed
+    # PDP shape the model consumes. Reject a single averaged frame or a raw CSI
+    # tensor because those would make the empty-room objective meaningless.
+    if X.ndim != 3:
+        raise ValueError(
+            f"Expected calibration array shape [N, links, delay_bins]; got {list(X.shape)}. "
+            "If your NPZ contains raw CSI or a single averaged frame, convert it to "
+            "windowed per-window PDP first."
+        )
+
     if args.normalize:
         X = normalize_pdp(X)
+
     cal = torch.tensor(X, dtype=torch.float32)
 
     dims = None

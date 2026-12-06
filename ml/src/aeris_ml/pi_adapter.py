@@ -25,12 +25,37 @@ MODEL_DELAY_BINS = 30
 
 
 def _robust_normalize_window(pdp: np.ndarray) -> np.ndarray:
-    """Per-window median/IQR normalization, matching build_corpus exactly."""
-    med = np.median(pdp, axis=(0, 1), keepdims=True)
-    q75 = np.percentile(pdp, 75, axis=(0, 1), keepdims=True)
-    q25 = np.percentile(pdp, 25, axis=(0, 1), keepdims=True)
-    iqr = np.maximum(q75 - q25, 1e-6)
-    return ((pdp - med) / iqr).astype(np.float32)
+    """Per-window median/IQR normalization, matching build_corpus exactly.
+
+    IMPORTANT: this function assumes ``pdp`` is already a 2-D ``[links, delay_bins]``
+    window (the same shape the live adapter emits and the calibrator should consume).
+    It computes a SINGLE per-window statistic across all links/delay bins and uses
+    that one median/IQR to normalize the whole window, exactly like
+    ``build_corpus.extract_pdp_batch`` does for training.
+
+    If you feed a batched ``[N, links, delay_bins]`` array here, the statistic is
+    pooled across the batch in a way that does NOT match the per-window training
+    normalization. For batched calibration input, use a proper per-sample normalizer
+    instead and pass that into ``calibrate.py``.
+
+    Historically the implementation computed the median and quartiles over only the
+    per-link axes (``axis=(0,1)`` on a 3-D batch), and an earlier revision used a
+    per-link pooled statistic. Both of those produced a normalization that is NOT
+    what the training pipeline used. The current behavior (a single scalar median/IQR
+    over the whole window) is the corrected version.
+    """
+    arr = np.asarray(pdp, dtype=np.float32)
+    if arr.ndim != 2:
+        raise ValueError(
+            f"_robust_normalize_window expects a single window [links, delay_bins]; "
+            f"got shape {list(arr.shape)}. For batched input use a per-sample normalizer."
+        )
+    flat = arr.ravel()
+    med = float(np.median(flat))
+    q75 = float(np.percentile(flat, 75))
+    q25 = float(np.percentile(flat, 25))
+    iqr = max(q75 - q25, 1e-6)
+    return ((arr - med) / iqr).astype(np.float32)
 
 
 def _fit_links(pdp: np.ndarray, target_links: int = MODEL_LINKS) -> np.ndarray:
