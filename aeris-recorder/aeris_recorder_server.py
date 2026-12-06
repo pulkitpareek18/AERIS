@@ -166,7 +166,16 @@ def load_config() -> dict[str, Any]:
     return config
 
 
+def _ensure_system_path() -> None:
+    parts = [p for p in os.environ.get("PATH", "").split(os.pathsep) if p]
+    for sbin in ("/usr/local/sbin", "/usr/sbin", "/sbin"):
+        if sbin not in parts and Path(sbin).is_dir():
+            parts.append(sbin)
+    os.environ["PATH"] = os.pathsep.join(parts)
+
+
 def require_runtime(config: dict[str, Any]) -> None:
+    _ensure_system_path()
     required = ["iw", "ip", "nexutil", "tcpdump", "ping", "sudo", "make"]
     missing = [name for name in required if shutil.which(name) is None]
     if missing:
@@ -178,8 +187,7 @@ def require_runtime(config: dict[str, Any]) -> None:
         raise RecorderError("Administrator authorization expired. Close and reopen AERIS Recorder.")
 
 
-def detect_radio(config: dict[str, Any]) -> dict[str, Any]:
-    traffic_if, capture_if = config["traffic_interface"], config["capture_interface"]
+def _read_hotspot_details(traffic_if: str) -> dict[str, Any] | None:
     link = run_command(["iw", "dev", traffic_if, "link"]).stdout
     info = run_command(["iw", "dev", traffic_if, "info"]).stdout
     route = run_command(["ip", "route", "show", "default", "dev", traffic_if]).stdout
@@ -188,16 +196,76 @@ def detect_radio(config: dict[str, Any]) -> dict[str, Any]:
     channel = re.search(r"channel\s+(\d+).*?width:\s*(\d+)\s*MHz", info)
     gateway = re.search(r"\bvia\s+(\S+)", route)
     if not all((bssid, channel, gateway)):
-        raise RecorderError(f"Could not read hotspot details from {traffic_if}.")
-    address = lambda iface: (Path("/sys/class/net") / iface / "address").read_text().strip()
+        return None
     return {
-        "capture_interface": capture_if,
-        "traffic_interface": traffic_if,
         "bssid": bssid.group(1).lower(),
         "ssid": ssid.group(1).strip() if ssid else "unknown",
         "channel": int(channel.group(1)),
         "bandwidth_mhz": int(channel.group(2)),
         "gateway": gateway.group(1),
+    }
+
+
+def _interface_driver(iface: str) -> str:
+    try:
+        return (Path("/sys/class/net") / iface / "device" / "driver").resolve().name
+    except OSError:
+        return ""
+
+
+def _list_wireless_interfaces() -> list[str]:
+    net_root = Path("/sys/class/net")
+    if not net_root.exists():
+        return []
+    return sorted(
+        entry.name
+        for entry in net_root.iterdir()
+        if (entry / "wireless").exists() or (entry / "phy80211").exists()
+    )
+
+
+def detect_radio(config: dict[str, Any]) -> dict[str, Any]:
+    _ensure_system_path()
+    traffic_if, capture_if = config["traffic_interface"], config["capture_interface"]
+    details = _read_hotspot_details(traffic_if)
+    wireless_ifaces = _list_wireless_interfaces()
+
+    if details is None:
+        for cand in wireless_ifaces:
+            if cand == traffic_if:
+                continue
+            cand_details = _read_hotspot_details(cand)
+            if cand_details is not None:
+                traffic_if = cand
+                details = cand_details
+                break
+
+    if details is None:
+        raise RecorderError(f"Could not read hotspot details from {config['traffic_interface']}.")
+
+    if capture_if == traffic_if or (
+        wireless_ifaces and _interface_driver(capture_if) != "brcmfmac"
+    ):
+        brcm_candidates = [
+            iface for iface in wireless_ifaces
+            if iface != traffic_if and _interface_driver(iface) == "brcmfmac"
+        ]
+        if brcm_candidates:
+            capture_if = brcm_candidates[0]
+        elif capture_if == traffic_if:
+            fallback = [iface for iface in wireless_ifaces if iface != traffic_if]
+            if fallback:
+                capture_if = fallback[0]
+
+    address = lambda iface: (Path("/sys/class/net") / iface / "address").read_text().strip()
+    return {
+        "capture_interface": capture_if,
+        "traffic_interface": traffic_if,
+        "bssid": details["bssid"],
+        "ssid": details["ssid"],
+        "channel": details["channel"],
+        "bandwidth_mhz": details["bandwidth_mhz"],
+        "gateway": details["gateway"],
         "capture_mac": address(capture_if),
         "traffic_mac": address(traffic_if),
     }
@@ -224,11 +292,12 @@ def configure_nexmon(config: dict[str, Any], radio: dict[str, Any]) -> dict[str,
     ).stdout.strip()
     if not encoded:
         raise RecorderError("makecsiparams returned an empty CSI configuration.")
-    capture_if = config["capture_interface"]
+    capture_if = radio.get("capture_interface") or config["capture_interface"]
+    traffic_if = radio.get("traffic_interface") or config["traffic_interface"]
     run_command(["sudo", "-n", "ip", "link", "set", capture_if, "up"])
     run_command(["sudo", "-n", "iw", "dev", capture_if, "set", "power_save", "off"])
     run_command(
-        ["sudo", "-n", "iw", "dev", config["traffic_interface"], "set", "power_save", "off"],
+        ["sudo", "-n", "iw", "dev", traffic_if, "set", "power_save", "off"],
         check=False,
     )
     run_command(["nexutil", f"-I{capture_if}", "-s500", "-b", "-l34", f"-v{encoded}"], timeout=12)
@@ -238,7 +307,7 @@ def configure_nexmon(config: dict[str, Any], radio: dict[str, Any]) -> dict[str,
     if "monitor: 1" not in monitor:
         raise RecorderError("Nexmon monitor mode did not enable.")
     if not re.search(rf",\s*{radio['channel']}\b", chanspec):
-        raise RecorderError(f"wlan0 did not switch to hotspot channel {radio['channel']}.")
+        raise RecorderError(f"{capture_if} did not switch to hotspot channel {radio['channel']}.")
     return {"monitor_query": monitor, "channel_query": chanspec}
 
 
@@ -529,7 +598,7 @@ class TrialRunner:
                     "tcpdump",
                     "-U",
                     "-i",
-                    self.config["capture_interface"],
+                    radio["capture_interface"],
                     "-n",
                     "-s",
                     "0",
@@ -553,7 +622,7 @@ class TrialRunner:
                     "-D",
                     "-O",
                     "-I",
-                    self.config["traffic_interface"],
+                    radio["traffic_interface"],
                     "-i",
                     str(self.config["ping_interval_s"]),
                     "-s",

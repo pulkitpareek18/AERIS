@@ -18,7 +18,7 @@ export default function Dashboard() {
   });
 
   // The Pi's host is supplied at build/run time; falls back to the dev default.
-  const piHost = process.env.NEXT_PUBLIC_AERIS_PI_HOST || '10.230.42.102';
+  const piHost = process.env.NEXT_PUBLIC_AERIS_PI_HOST || '10.193.233.102';
   const wsUrl = process.env.NEXT_PUBLIC_AERIS_WS_URL ||
     (typeof window !== 'undefined' ? `ws://${window.location.hostname}:8000/ws` : 'ws://localhost:8000/ws');
 

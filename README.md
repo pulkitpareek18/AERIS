@@ -39,11 +39,11 @@ The project currently uses the root `.venv`. On Apple Silicon, PyTorch can use t
 
 ### 2. Start the live inference server
 
-The server connects to the Pi at `10.230.42.102` by default. Override it with `AERIS_PI_HOST` when needed:
+The server connects to the Pi at `10.193.233.102` by default. Override it with `AERIS_PI_HOST` when needed:
 
 ```bash
 cd ml
-AERIS_PI_HOST=10.230.42.102 \
+AERIS_PI_HOST=10.193.233.102 \
 PYTHONPATH=src ../.venv/bin/python -m uvicorn aeris_ml.live_server:app \
   --host 0.0.0.0 --port 8000
 ```

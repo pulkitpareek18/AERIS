@@ -36,7 +36,7 @@ app = FastAPI()
 DEPLOYMENT_MODEL_CLASS = "SpatialPerceptionNet"  # V1
 
 # --- Configuration (env-overridable so you can point at the real Pi) ---
-PI_HOST = os.environ.get("AERIS_PI_HOST", "10.60.152.102")
+PI_HOST = os.environ.get("AERIS_PI_HOST", "10.193.233.102")
 PI_USER = os.environ.get("AERIS_PI_USER", "aeris")
 PI_PASSWORD = os.environ.get("AERIS_PI_PASSWORD", "aeris")
 PI_RECORDER_URL = os.environ.get("AERIS_PI_RECORDER_URL", "http://127.0.0.1:8765")

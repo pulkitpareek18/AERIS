@@ -428,6 +428,51 @@ class TestAerisServerAndController(unittest.TestCase):
                 self.assertIn("README_AI_DATASET.md", namelist)
                 self.assertIn(f"sessions/{session_id}/metadata.json", namelist)
 
+    def test_detect_radio_handles_swapped_interfaces(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            net_root = Path(tmp)
+            for iface, drv, mac in [
+                ("wlan0", "rtl8xxxu", "6c:4c:bc:b4:fb:43"),
+                ("wlan1", "brcmfmac", "e4:5f:01:61:fa:ec"),
+            ]:
+                idir = net_root / iface
+                (idir / "wireless").mkdir(parents=True)
+                (idir / "address").write_text(mac + "\n", encoding="utf-8")
+                drv_target = net_root / "drivers" / drv
+                drv_target.mkdir(parents=True)
+                (idir / "device").mkdir()
+                (idir / "device" / "driver").symlink_to(drv_target)
+
+            def fake_run(cmd, **_kwargs):
+                if cmd == ["iw", "dev", "wlan0", "link"]:
+                    return SimpleNamespace(stdout="Connected to aa:bb:cc:dd:ee:ff\n\tSSID: TestNet\n")
+                if cmd == ["iw", "dev", "wlan0", "info"]:
+                    return SimpleNamespace(stdout="\tchannel 11 (2462 MHz), width: 20 MHz\n")
+                if cmd == ["ip", "route", "show", "default", "dev", "wlan0"]:
+                    return SimpleNamespace(stdout="default via 10.0.0.1 dev wlan0\n")
+                return SimpleNamespace(stdout="")
+
+            orig_path = server.Path
+
+            def patched_path(arg):
+                if arg == "/sys/class/net":
+                    return net_root
+                return orig_path(arg)
+
+            with patch.object(server, "run_command", side_effect=fake_run), patch.object(
+                server, "Path", side_effect=patched_path
+            ):
+                radio = server.detect_radio({"capture_interface": "wlan0", "traffic_interface": "wlan1"})
+
+            self.assertEqual(radio["traffic_interface"], "wlan0")
+            self.assertEqual(radio["capture_interface"], "wlan1")
+            self.assertEqual(radio["bssid"], "aa:bb:cc:dd:ee:ff")
+            self.assertEqual(radio["channel"], 11)
+            self.assertEqual(radio["gateway"], "10.0.0.1")
+
 
 if __name__ == "__main__":
     unittest.main()
