@@ -1,0 +1,458 @@
+{
+  "corpus": "datasets/processed/oss_combined_corpus_v2_research.npz",
+  "corpus_windows": 27246,
+  "links": 3,
+  "delay_bins": 30,
+  "holdout_mode": "dataset",
+  "holdout_value": "wifi_csi_activities",
+  "split_label": "dataset=wifi_csi_activities",
+  "train_windows": 26010,
+  "holdout_windows": 1236,
+  "arch": "v2",
+  "seed": 42,
+  "epochs_run": 32,
+  "best_epoch": 20,
+  "early_stopped": true,
+  "elapsed_seconds": 72.05234789848328,
+  "presence_classes": [
+    "empty",
+    "inside",
+    "outside"
+  ],
+  "activity_classes": [
+    "empty",
+    "sitting",
+    "standing",
+    "walking"
+  ],
+  "presence_class_weights_train": {
+    "empty": 1.141156554222107,
+    "inside": 0.14710846543312073,
+    "outside": 1.7117348909378052
+  },
+  "presence_distribution_train": {
+    "empty": 2760,
+    "inside": 21410,
+    "outside": 1840
+  },
+  "presence_distribution_holdout": {
+    "empty": 206,
+    "inside": 1030,
+    "outside": 0
+  },
+  "presence_distribution_all": {
+    "empty": 2966,
+    "inside": 22440,
+    "outside": 1840
+  },
+  "per_room_counts": {
+    "128a": 6771,
+    "260": 8039,
+    "G19": 6907,
+    "G21": 4293,
+    "hf_r1": 783,
+    "hf_r2": 453
+  },
+  "per_dataset_counts": {
+    "presence_movement": 26010,
+    "wifi_csi_activities": 1236
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_presence_loss": 0.850313955077938,
+      "train_activity_loss": 0.06140416794775828,
+      "hold_presence_loss": 1.9686047554016113,
+      "hold_activity_loss": 1.4035850882530212,
+      "hold_presence_acc": 0.0,
+      "hold_activity_acc": 0.3454692556634304,
+      "lr": 0.001,
+      "improved": true
+    },
+    {
+      "epoch": 2,
+      "train_presence_loss": 0.7218522870657491,
+      "train_activity_loss": 0.002985010770013711,
+      "hold_presence_loss": 2.802512061595917,
+      "hold_activity_loss": 1.3910943627357484,
+      "hold_presence_acc": 0.0,
+      "hold_activity_acc": 0.3454692556634304,
+      "lr": 0.001,
+      "improved": false
+    },
+    {
+      "epoch": 3,
+      "train_presence_loss": 0.6738445329315522,
+      "train_activity_loss": 0.0019854191103185455,
+      "hold_presence_loss": 2.9916695833206175,
+      "hold_activity_loss": 1.375175952911377,
+      "hold_presence_acc": 0.0,
+      "hold_activity_acc": 0.3454692556634304,
+      "lr": 0.001,
+      "improved": false
+    },
+    {
+      "epoch": 4,
+      "train_presence_loss": 0.6355143129533413,
+      "train_activity_loss": 0.0016211229088309896,
+      "hold_presence_loss": 2.484427797794342,
+      "hold_activity_loss": 1.3867869257926941,
+      "hold_presence_acc": 0.011326860841423949,
+      "hold_activity_acc": 0.3389967637540453,
+      "lr": 0.001,
+      "improved": false
+    },
+    {
+      "epoch": 5,
+      "train_presence_loss": 0.6016164293476179,
+      "train_activity_loss": 0.0013908106053599576,
+      "hold_presence_loss": 2.8904362678527833,
+      "hold_activity_loss": 1.377829098701477,
+      "hold_presence_acc": 0.03559870550161812,
+      "hold_activity_acc": 0.34061488673139156,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 6,
+      "train_presence_loss": 0.5285684815516659,
+      "train_activity_loss": 0.0012329948723323898,
+      "hold_presence_loss": 2.5161546587944033,
+      "hold_activity_loss": 1.3910714626312255,
+      "hold_presence_acc": 0.18284789644012944,
+      "hold_activity_acc": 0.3697411003236246,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 7,
+      "train_presence_loss": 0.5044980747442619,
+      "train_activity_loss": 0.0011613153752939392,
+      "hold_presence_loss": 2.3487000703811645,
+      "hold_activity_loss": 1.4045966863632202,
+      "hold_presence_acc": 0.22815533980582525,
+      "hold_activity_acc": 0.3268608414239482,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 8,
+      "train_presence_loss": 0.4877414208124666,
+      "train_activity_loss": 0.0010397326779870947,
+      "hold_presence_loss": 1.6424004077911376,
+      "hold_activity_loss": 1.5435061812400819,
+      "hold_presence_acc": 0.5533980582524272,
+      "hold_activity_acc": 0.24271844660194175,
+      "lr": 0.0005,
+      "improved": true
+    },
+    {
+      "epoch": 9,
+      "train_presence_loss": 0.47010724100412105,
+      "train_activity_loss": 0.001044834905802556,
+      "hold_presence_loss": 1.6443867966532708,
+      "hold_activity_loss": 1.5436633348464965,
+      "hold_presence_acc": 0.5752427184466019,
+      "hold_activity_acc": 0.25080906148867316,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 10,
+      "train_presence_loss": 0.45746683826049167,
+      "train_activity_loss": 0.0011241050697609514,
+      "hold_presence_loss": 1.9502606362104415,
+      "hold_activity_loss": 1.489899790287018,
+      "hold_presence_acc": 0.43527508090614886,
+      "hold_activity_acc": 0.2750809061488673,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 11,
+      "train_presence_loss": 0.4421192699057214,
+      "train_activity_loss": 0.0011301743608034005,
+      "hold_presence_loss": 1.4267887353897095,
+      "hold_activity_loss": 1.8384236693382263,
+      "hold_presence_acc": 0.7257281553398058,
+      "hold_activity_acc": 0.17637540453074432,
+      "lr": 0.0005,
+      "improved": true
+    },
+    {
+      "epoch": 12,
+      "train_presence_loss": 0.4333827214352056,
+      "train_activity_loss": 0.001118918341079752,
+      "hold_presence_loss": 1.4188054740428924,
+      "hold_activity_loss": 1.7588991522789001,
+      "hold_presence_acc": 0.6294498381877023,
+      "hold_activity_acc": 0.18446601941747573,
+      "lr": 0.0005,
+      "improved": true
+    },
+    {
+      "epoch": 13,
+      "train_presence_loss": 0.43351973008875755,
+      "train_activity_loss": 0.0011602167324228647,
+      "hold_presence_loss": 1.216389100253582,
+      "hold_activity_loss": 1.9810108244419098,
+      "hold_presence_acc": 0.7184466019417476,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": true
+    },
+    {
+      "epoch": 14,
+      "train_presence_loss": 0.40984639079839574,
+      "train_activity_loss": 0.0010793819274915544,
+      "hold_presence_loss": 1.124330941773951,
+      "hold_activity_loss": 2.1834916949272154,
+      "hold_presence_acc": 0.813915857605178,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": true
+    },
+    {
+      "epoch": 15,
+      "train_presence_loss": 0.39369923475326274,
+      "train_activity_loss": 0.0010216518924286956,
+      "hold_presence_loss": 1.1620802983641625,
+      "hold_activity_loss": 1.9601041078567505,
+      "hold_presence_acc": 0.7637540453074434,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": true
+    },
+    {
+      "epoch": 16,
+      "train_presence_loss": 0.39133995150526363,
+      "train_activity_loss": 0.0011171278912443354,
+      "hold_presence_loss": 0.8963780768215657,
+      "hold_activity_loss": 2.8424789190292357,
+      "hold_presence_acc": 0.8203883495145631,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 17,
+      "train_presence_loss": 0.37389974814711835,
+      "train_activity_loss": 0.0010185409164143815,
+      "hold_presence_loss": 1.1118690744042397,
+      "hold_activity_loss": 2.585285836458206,
+      "hold_presence_acc": 0.8009708737864077,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 18,
+      "train_presence_loss": 0.36382315234810697,
+      "train_activity_loss": 0.001045382601107264,
+      "hold_presence_loss": 0.9814841940999031,
+      "hold_activity_loss": 2.348811888694763,
+      "hold_presence_acc": 0.8179611650485437,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": true
+    },
+    {
+      "epoch": 19,
+      "train_presence_loss": 0.3551706609626611,
+      "train_activity_loss": 0.0008692920083837955,
+      "hold_presence_loss": 1.3393418461084365,
+      "hold_activity_loss": 2.7636006712913512,
+      "hold_presence_acc": 0.49919093851132684,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 20,
+      "train_presence_loss": 0.3441396898352632,
+      "train_activity_loss": 0.0010071580152895216,
+      "hold_presence_loss": 0.8870320007205009,
+      "hold_activity_loss": 2.541778802871704,
+      "hold_presence_acc": 0.7880258899676376,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": true
+    },
+    {
+      "epoch": 21,
+      "train_presence_loss": 0.3244073451587967,
+      "train_activity_loss": 0.00087543571283045,
+      "hold_presence_loss": 0.895485445857048,
+      "hold_activity_loss": 2.7705369174480436,
+      "hold_presence_acc": 0.8058252427184466,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 22,
+      "train_presence_loss": 0.32858820843930336,
+      "train_activity_loss": 0.000997496645470842,
+      "hold_presence_loss": 1.0241596983745693,
+      "hold_activity_loss": 2.8099186062812804,
+      "hold_presence_acc": 0.830906148867314,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 23,
+      "train_presence_loss": 0.31085340123550564,
+      "train_activity_loss": 0.0009198213491371836,
+      "hold_presence_loss": 1.094182773679495,
+      "hold_activity_loss": 2.0486551761627196,
+      "hold_presence_acc": 0.7645631067961165,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 24,
+      "train_presence_loss": 0.30511437341863035,
+      "train_activity_loss": 0.000931535965884334,
+      "hold_presence_loss": 1.0321113161742688,
+      "hold_activity_loss": 2.5261528134346007,
+      "hold_presence_acc": 0.8317152103559871,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.00025,
+      "improved": false
+    },
+    {
+      "epoch": 25,
+      "train_presence_loss": 0.25050416880962895,
+      "train_activity_loss": 0.0008497204694767966,
+      "hold_presence_loss": 0.9367699712514878,
+      "hold_activity_loss": 3.3678400039672853,
+      "hold_presence_acc": 0.801779935275081,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.00025,
+      "improved": false
+    },
+    {
+      "epoch": 26,
+      "train_presence_loss": 0.22534716352089948,
+      "train_activity_loss": 0.0007545594746225819,
+      "hold_presence_loss": 0.8949547722935677,
+      "hold_activity_loss": 3.1964870572090147,
+      "hold_presence_acc": 0.8122977346278317,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.00025,
+      "improved": false
+    },
+    {
+      "epoch": 27,
+      "train_presence_loss": 0.2209861396136237,
+      "train_activity_loss": 0.0007957963248395126,
+      "hold_presence_loss": 0.87314063757658,
+      "hold_activity_loss": 3.785622388124466,
+      "hold_presence_acc": 0.8106796116504854,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.00025,
+      "improved": false
+    },
+    {
+      "epoch": 28,
+      "train_presence_loss": 0.21710254405351245,
+      "train_activity_loss": 0.0006768746992096852,
+      "hold_presence_loss": 0.8763793595135212,
+      "hold_activity_loss": 3.558312952518463,
+      "hold_presence_acc": 0.7588996763754046,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.000125,
+      "improved": false
+    },
+    {
+      "epoch": 29,
+      "train_presence_loss": 0.17733084757392312,
+      "train_activity_loss": 0.0005647528259758286,
+      "hold_presence_loss": 0.8584125012159347,
+      "hold_activity_loss": 3.605203503370285,
+      "hold_presence_acc": 0.8050161812297735,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.000125,
+      "improved": false
+    },
+    {
+      "epoch": 30,
+      "train_presence_loss": 0.16661493668296173,
+      "train_activity_loss": 0.0005976816725715075,
+      "hold_presence_loss": 0.9147008188068867,
+      "hold_activity_loss": 3.9217528820037844,
+      "hold_presence_acc": 0.7305825242718447,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.000125,
+      "improved": false
+    },
+    {
+      "epoch": 31,
+      "train_presence_loss": 0.15794233791530132,
+      "train_activity_loss": 0.0005897112552109355,
+      "hold_presence_loss": 0.8610086485743522,
+      "hold_activity_loss": 4.3246289730072025,
+      "hold_presence_acc": 0.6828478964401294,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 0.000125,
+      "improved": false
+    },
+    {
+      "epoch": 32,
+      "train_presence_loss": 0.1555428701799874,
+      "train_activity_loss": 0.0006227024674237381,
+      "hold_presence_loss": 0.9608576405793429,
+      "hold_activity_loss": 3.690645623207092,
+      "hold_presence_acc": 0.8122977346278317,
+      "hold_activity_acc": 0.16666666666666666,
+      "lr": 6.25e-05,
+      "improved": false
+    }
+  ],
+  "final": {
+    "holdout_presence_acc": 0.7880258899676376,
+    "holdout_presence_correct": 974,
+    "holdout_presence_total": 1236,
+    "holdout_presence_per_class": {
+      "empty": {
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "inside": {
+        "precision": 0.8642413487133984,
+        "recall": 0.945631067961165
+      },
+      "outside": {
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "holdout_activity_acc": 0.16666666666666666,
+    "holdout_activity_correct": 206,
+    "holdout_activity_used": 1236,
+    "holdout_activity_per_class": {
+      "empty": {
+        "precision": 0.16666666666666666,
+        "recall": 1.0,
+        "support": 206
+      },
+      "sitting": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 283
+      },
+      "standing": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 427
+      },
+      "walking": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 320
+      }
+    }
+  }
+}

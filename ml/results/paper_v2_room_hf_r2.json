@@ -1,0 +1,315 @@
+{
+  "corpus": "datasets/processed/oss_combined_corpus_v2_research.npz",
+  "corpus_windows": 27246,
+  "links": 3,
+  "delay_bins": 30,
+  "holdout_mode": "room",
+  "holdout_value": "hf_r2",
+  "split_label": "room=hf_r2",
+  "train_windows": 26793,
+  "holdout_windows": 453,
+  "arch": "v2",
+  "seed": 42,
+  "epochs_run": 19,
+  "best_epoch": 4,
+  "early_stopped": true,
+  "elapsed_seconds": 57.96736264228821,
+  "presence_classes": [
+    "empty",
+    "inside",
+    "outside"
+  ],
+  "activity_classes": [
+    "empty",
+    "sitting",
+    "standing",
+    "walking"
+  ],
+  "presence_class_weights_train": {
+    "empty": 1.1183133125305176,
+    "inside": 0.14465442299842834,
+    "outside": 1.7370322942733765
+  },
+  "presence_distribution_train": {
+    "empty": 2858,
+    "inside": 22095,
+    "outside": 1840
+  },
+  "presence_distribution_holdout": {
+    "empty": 108,
+    "inside": 345,
+    "outside": 0
+  },
+  "presence_distribution_all": {
+    "empty": 2966,
+    "inside": 22440,
+    "outside": 1840
+  },
+  "per_room_counts": {
+    "128a": 6771,
+    "260": 8039,
+    "G19": 6907,
+    "G21": 4293,
+    "hf_r1": 783,
+    "hf_r2": 453
+  },
+  "per_dataset_counts": {
+    "presence_movement": 26010,
+    "wifi_csi_activities": 1236
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_presence_loss": 1.0194392930893672,
+      "train_activity_loss": 0.8614775644881385,
+      "hold_presence_loss": 1.6522679328918457,
+      "hold_activity_loss": 2.549425885081291,
+      "hold_presence_acc": 0.5540838852097131,
+      "hold_activity_acc": 0.23620309050772628,
+      "lr": 0.001,
+      "improved": true
+    },
+    {
+      "epoch": 2,
+      "train_presence_loss": 0.9386605572132837,
+      "train_activity_loss": 0.7304456676755633,
+      "hold_presence_loss": 1.4235349297523499,
+      "hold_activity_loss": 1.6145046800374985,
+      "hold_presence_acc": 0.7615894039735099,
+      "hold_activity_acc": 0.23841059602649006,
+      "lr": 0.001,
+      "improved": true
+    },
+    {
+      "epoch": 3,
+      "train_presence_loss": 0.8888151438463302,
+      "train_activity_loss": 0.6536858416738964,
+      "hold_presence_loss": 1.4408778548240662,
+      "hold_activity_loss": 1.4974298924207687,
+      "hold_presence_acc": 0.7615894039735099,
+      "hold_activity_acc": 0.24061810154525387,
+      "lr": 0.001,
+      "improved": true
+    },
+    {
+      "epoch": 4,
+      "train_presence_loss": 0.8555867603846958,
+      "train_activity_loss": 0.6074208987610681,
+      "hold_presence_loss": 1.260324776172638,
+      "hold_activity_loss": 1.2065145820379257,
+      "hold_presence_acc": 0.7726269315673289,
+      "hold_activity_acc": 0.41280353200883,
+      "lr": 0.001,
+      "improved": true
+    },
+    {
+      "epoch": 5,
+      "train_presence_loss": 0.8337975116003127,
+      "train_activity_loss": 0.5918077614335787,
+      "hold_presence_loss": 1.4197336435317993,
+      "hold_activity_loss": 1.2541760578751564,
+      "hold_presence_acc": 0.5607064017660044,
+      "hold_activity_acc": 0.4370860927152318,
+      "lr": 0.001,
+      "improved": false
+    },
+    {
+      "epoch": 6,
+      "train_presence_loss": 0.8071141935530163,
+      "train_activity_loss": 0.5763920642080761,
+      "hold_presence_loss": 1.287627637386322,
+      "hold_activity_loss": 1.500649742782116,
+      "hold_presence_acc": 0.7240618101545254,
+      "hold_activity_acc": 0.271523178807947,
+      "lr": 0.001,
+      "improved": false
+    },
+    {
+      "epoch": 7,
+      "train_presence_loss": 0.8042966607071105,
+      "train_activity_loss": 0.5655413986671538,
+      "hold_presence_loss": 1.4615924060344696,
+      "hold_activity_loss": 1.4011759907007217,
+      "hold_presence_acc": 0.46799116997792495,
+      "hold_activity_acc": 0.32229580573951433,
+      "lr": 0.001,
+      "improved": false
+    },
+    {
+      "epoch": 8,
+      "train_presence_loss": 0.7792502074014573,
+      "train_activity_loss": 0.5934144135032381,
+      "hold_presence_loss": 1.3998746871948242,
+      "hold_activity_loss": 1.4955461770296097,
+      "hold_presence_acc": 0.49448123620309054,
+      "hold_activity_acc": 0.2582781456953642,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 9,
+      "train_presence_loss": 0.7163009626524789,
+      "train_activity_loss": 0.5718584242321196,
+      "hold_presence_loss": 1.4639056622982025,
+      "hold_activity_loss": 1.2172419130802155,
+      "hold_presence_acc": 0.32671081677704195,
+      "hold_activity_acc": 0.41501103752759383,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 10,
+      "train_presence_loss": 0.6950467490014576,
+      "train_activity_loss": 0.5790771308399382,
+      "hold_presence_loss": 1.4579474925994873,
+      "hold_activity_loss": 1.2635524272918701,
+      "hold_presence_acc": 0.31346578366445915,
+      "hold_activity_acc": 0.40618101545253865,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 11,
+      "train_presence_loss": 0.6827719299566178,
+      "train_activity_loss": 0.5701244805540358,
+      "hold_presence_loss": 1.4533972442150116,
+      "hold_activity_loss": 1.2677640318870544,
+      "hold_presence_acc": 0.2847682119205298,
+      "hold_activity_acc": 0.45474613686534215,
+      "lr": 0.0005,
+      "improved": false
+    },
+    {
+      "epoch": 12,
+      "train_presence_loss": 0.6695567563885734,
+      "train_activity_loss": 0.5634152999946049,
+      "hold_presence_loss": 1.4911607503890991,
+      "hold_activity_loss": 1.2932995185256004,
+      "hold_presence_acc": 0.2251655629139073,
+      "hold_activity_acc": 0.33995584988962474,
+      "lr": 0.00025,
+      "improved": false
+    },
+    {
+      "epoch": 13,
+      "train_presence_loss": 0.6220943257922218,
+      "train_activity_loss": 0.5578246587798709,
+      "hold_presence_loss": 1.4767006635665894,
+      "hold_activity_loss": 1.2090681344270706,
+      "hold_presence_acc": 0.2781456953642384,
+      "hold_activity_acc": 0.3841059602649007,
+      "lr": 0.00025,
+      "improved": false
+    },
+    {
+      "epoch": 14,
+      "train_presence_loss": 0.6112095074994224,
+      "train_activity_loss": 0.5560708506476312,
+      "hold_presence_loss": 1.5884598791599274,
+      "hold_activity_loss": 1.1201945543289185,
+      "hold_presence_acc": 0.2560706401766004,
+      "hold_activity_acc": 0.41721854304635764,
+      "lr": 0.00025,
+      "improved": false
+    },
+    {
+      "epoch": 15,
+      "train_presence_loss": 0.5993454185270127,
+      "train_activity_loss": 0.5768330400898343,
+      "hold_presence_loss": 1.6446668207645416,
+      "hold_activity_loss": 1.1966672241687775,
+      "hold_presence_acc": 0.22737306843267108,
+      "hold_activity_acc": 0.4282560706401766,
+      "lr": 0.00025,
+      "improved": false
+    },
+    {
+      "epoch": 16,
+      "train_presence_loss": 0.5919391397918974,
+      "train_activity_loss": 0.5529533651613053,
+      "hold_presence_loss": 1.4960317313671112,
+      "hold_activity_loss": 1.2121646404266357,
+      "hold_presence_acc": 0.31788079470198677,
+      "hold_activity_acc": 0.38631346578366443,
+      "lr": 0.000125,
+      "improved": false
+    },
+    {
+      "epoch": 17,
+      "train_presence_loss": 0.5592805449451719,
+      "train_activity_loss": 0.5574003470795496,
+      "hold_presence_loss": 1.4476427733898163,
+      "hold_activity_loss": 1.2175599336624146,
+      "hold_presence_acc": 0.4194260485651214,
+      "hold_activity_acc": 0.4105960264900662,
+      "lr": 0.000125,
+      "improved": false
+    },
+    {
+      "epoch": 18,
+      "train_presence_loss": 0.5512131639889308,
+      "train_activity_loss": 0.5513473011198498,
+      "hold_presence_loss": 1.4882000088691711,
+      "hold_activity_loss": 1.2364888340234756,
+      "hold_presence_acc": 0.434878587196468,
+      "hold_activity_acc": 0.39514348785871967,
+      "lr": 0.000125,
+      "improved": false
+    },
+    {
+      "epoch": 19,
+      "train_presence_loss": 0.5455044979140872,
+      "train_activity_loss": 0.5702267573702903,
+      "hold_presence_loss": 1.5164354145526886,
+      "hold_activity_loss": 1.229695588350296,
+      "hold_presence_acc": 0.434878587196468,
+      "hold_activity_acc": 0.41280353200883,
+      "lr": 0.000125,
+      "improved": false
+    }
+  ],
+  "final": {
+    "holdout_presence_acc": 0.7726269315673289,
+    "holdout_presence_correct": 350,
+    "holdout_presence_total": 453,
+    "holdout_presence_per_class": {
+      "empty": {
+        "precision": 1.0,
+        "recall": 0.14814814814814814
+      },
+      "inside": {
+        "precision": 0.784037558685446,
+        "recall": 0.9681159420289855
+      },
+      "outside": {
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "holdout_activity_acc": 0.41280353200883,
+    "holdout_activity_correct": 187,
+    "holdout_activity_used": 453,
+    "holdout_activity_per_class": {
+      "empty": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 108
+      },
+      "sitting": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "support": 107
+      },
+      "standing": {
+        "precision": 0.42780748663101603,
+        "recall": 0.6060606060606061,
+        "support": 132
+      },
+      "walking": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 106
+      }
+    }
+  }
+}
