@@ -144,13 +144,17 @@ class AerisDatabase:
                     version = 1
 
                 if version < 2:
-                    cursor.executescript(
-                        """
-                        ALTER TABLE trials ADD COLUMN human_count_inside INTEGER NOT NULL DEFAULT 0;
-                        ALTER TABLE trials ADD COLUMN human_count_outside INTEGER NOT NULL DEFAULT 0;
-                        PRAGMA user_version = 2;
-                        """
-                    )
+                    cursor.execute("PRAGMA table_info(trials);")
+                    existing_cols = {row[1] for row in cursor.fetchall()}
+                    if "human_count_inside" not in existing_cols:
+                        cursor.execute(
+                            "ALTER TABLE trials ADD COLUMN human_count_inside INTEGER NOT NULL DEFAULT 0;"
+                        )
+                    if "human_count_outside" not in existing_cols:
+                        cursor.execute(
+                            "ALTER TABLE trials ADD COLUMN human_count_outside INTEGER NOT NULL DEFAULT 0;"
+                        )
+                    cursor.execute("PRAGMA user_version = 2;")
                     conn.commit()
                     version = 2
 

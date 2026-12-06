@@ -29,7 +29,44 @@ class TestAerisDatabase(unittest.TestCase):
 
     def test_schema_migration(self):
         version = self.db.migrate()
-        self.assertEqual(version, 1)
+        self.assertEqual(version, 3)
+
+        # Verify v1->v3 migration adds missing columns on legacy databases
+        import sqlite3
+        legacy_path = Path(self.temp_dir) / "legacy_v1.db"
+        with sqlite3.connect(str(legacy_path)) as conn:
+            conn.executescript(
+                """
+                CREATE TABLE code_sequences (prefix TEXT PRIMARY KEY, next_val INTEGER NOT NULL);
+                CREATE TABLE participants (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, participant_code TEXT UNIQUE NOT NULL,
+                    name TEXT NOT NULL, height_cm REAL,
+                    body_type TEXT NOT NULL DEFAULT 'prefer_not_to_say',
+                    gender TEXT NOT NULL DEFAULT 'prefer_not_to_say',
+                    active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+                );
+                CREATE TABLE locations (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, location_code TEXT UNIQUE NOT NULL,
+                    name TEXT NOT NULL, pi_hotspot_distance_m REAL, scenario TEXT NOT NULL,
+                    notes TEXT, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+                );
+                CREATE TABLE trials (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT UNIQUE NOT NULL,
+                    participant_id INTEGER NOT NULL, location_id INTEGER NOT NULL,
+                    walking_type TEXT NOT NULL, clothing TEXT NOT NULL,
+                    quality_status TEXT, packet_count INTEGER, packet_rate_hz REAL,
+                    maximum_gap_s REAL, session_directory TEXT NOT NULL,
+                    started_at TEXT NOT NULL, completed_at TEXT
+                );
+                PRAGMA user_version = 1;
+                """
+            )
+        legacy_db = AerisDatabase(legacy_path)
+        self.assertEqual(legacy_db.migrate(), 3)
+        with sqlite3.connect(str(legacy_path)) as conn:
+            cols = {row[1] for row in conn.execute("PRAGMA table_info(trials);").fetchall()}
+            self.assertIn("human_count_inside", cols)
+            self.assertIn("human_count_outside", cols)
 
     def test_participant_crud(self):
         # Create
